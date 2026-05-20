@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>UniShop</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #f7f7f7; }
+.top-bar { background: #1a1a2e; color: rgba(255,255,255,0.7); font-size: 11px; padding: 5px 24px; display: flex; justify-content: space-between; }
+.header { background: white; border-bottom: 1px solid #e2e2e2; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+.logo-wrap { display: flex; align-items: center; gap: 10px; }
+.logo-icon { width: 36px; height: 36px; background: #c8102e; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.logo-icon svg { width: 18px; height: 18px; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.logo-text { font-size: 18px; font-weight: 700; color: #1a1a2e; }
+.logo-sub { font-size: 10px; color: #888; letter-spacing: 2px; text-transform: uppercase; }
+.search-bar { display: flex; align-items: center; background: #f0f0f0; border: 1px solid #ddd; border-radius: 20px; padding: 6px 14px; gap: 6px; }
+.search-bar input { border: none; background: transparent; font-size: 12px; outline: none; width: 200px; }
+.cart-btn { display: flex; align-items: center; gap: 6px; background: #c8102e; color: white; border: none; border-radius: 20px; padding: 7px 14px; font-size: 12px; cursor: pointer; }
+.cart-badge { background: #1a1a2e; color: white; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+.nav { background: #1a1a2e; padding: 0 24px; display: flex; flex-wrap: wrap; }
+.nav a { color: rgba(255,255,255,0.8); font-size: 12px; padding: 10px 14px; display: block; cursor: pointer; text-decoration: none; }
+.nav a:hover, .nav a.active { background: #c8102e; color: white; }
+.promo-bar { background: #fff8e1; border-bottom: 1px solid #ffe082; padding: 7px 24px; font-size: 11px; color: #5d4037; display: flex; align-items: center; gap: 6px; }
+.main { padding: 16px 24px; }
+.task-box { background: white; border-left: 3px solid #c8102e; border-radius: 0 8px 8px 0; padding: 10px 14px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.task-title { font-size: 12px; font-weight: 600; color: #c8102e; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.task-desc { font-size: 12px; color: #333; line-height: 1.5; }
+.task-items { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.task-item { font-size: 11px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 12px; padding: 3px 10px; }
+.task-item.done { background: #e8f5e9; border-color: #a5d6a7; color: #2e7d32; text-decoration: line-through; }
+.cat-section { margin-bottom: 28px; }
+.cat-title { font-size: 13px; font-weight: 700; color: #1a1a2e; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #c8102e; padding-bottom: 6px; margin-bottom: 12px; display: inline-block; }
+.products { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.product { background: white; border: 1px solid #e8e8e8; border-radius: 8px; overflow: hidden; }
+.product:hover { border-color: #c8102e; }
+.product-img { width: 100%; height: 90px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #f0f0f0; position: relative; overflow: hidden; }
+.product-img img { width: 100%; height: 100%; object-fit: cover; }
+.badge { position: absolute; top: 5px; left: 5px; font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 2px; text-transform: uppercase; z-index: 1; }
+.badge-promo { background: #c8102e; color: white; }
+.badge-new { background: #1a1a2e; color: white; }
+.product-body { padding: 7px 8px 9px; }
+.product-cat { font-size: 9px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+.product-name { font-size: 11px; font-weight: 600; color: #1a1a2e; margin-bottom: 3px; line-height: 1.3; height: 28px; overflow: hidden; }
+.product-ref { font-size: 9px; color: #ccc; margin-bottom: 3px; }
+.price-row { display: flex; align-items: baseline; gap: 5px; margin-bottom: 4px; }
+.price { font-size: 13px; font-weight: 700; color: #c8102e; }
+.price-old { font-size: 10px; color: #bbb; text-decoration: line-through; }
+.stars { font-size: 9px; color: #f59e0b; margin-bottom: 5px; }
+.product-btn { width: 100%; padding: 5px; font-size: 10px; font-weight: 600; background: #1a1a2e; color: white; border: none; border-radius: 4px; cursor: pointer; }
+.product-btn:hover { background: #c8102e; }
+.product-btn.added { background: #2e7d32; }
+.product-btn:disabled { opacity: 0.7; cursor: default; }
+.footer-bar { background: #1a1a2e; color: rgba(255,255,255,0.5); font-size: 10px; padding: 8px 24px; display: flex; justify-content: space-between; margin-top: 16px; }
+#error-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; }
+#error-overlay.show { display: flex; }
+.w11 { background: #202020; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; width: 460px; font-family: 'Segoe UI', sans-serif; box-shadow: 0 16px 48px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04); overflow: hidden; }
+.w11-titlebar { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 0; }
+.w11-appname { display: flex; align-items: center; gap: 7px; font-size: 12px; color: rgba(255,255,255,0.6); }
+.w11-close { width: 28px; height: 28px; background: transparent; border: none; border-radius: 4px; color: rgba(255,255,255,0.7); font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.w11-close:hover { background: #c42b1c; color: white; }
+.w11-body { padding: 20px 24px 24px; }
+.w11-icon-row { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 22px; }
+.w11-icon { width: 48px; height: 48px; border-radius: 50%; background: #c42b1c; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 0 6px rgba(196,43,28,0.15); }
+.w11-icon svg { width: 22px; height: 22px; }
+.w11-title { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.95); margin-bottom: 7px; }
+.w11-msg { font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1.7; }
+.w11-code { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 10px; font-family: 'Consolas', monospace; background: rgba(255,255,255,0.04); border-radius: 4px; padding: 6px 10px; }
+.w11-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+.w11-btn { padding: 6px 20px; border-radius: 4px; font-size: 12px; font-family: 'Segoe UI', sans-serif; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.06); }
+.w11-btn:hover { background: rgba(255,255,255,0.1); }
+.w11-btn.primary { background: #c42b1c; border-color: transparent; color: white; font-weight: 500; }
+.w11-btn.primary:hover { background: #d93025; }
+</style>
+</head>
+<body>
+<div id="shop">
+  <div class="top-bar">
+    <span>Service client : 0800 123 456 (gratuit) | Lun–Ven 9h–18h</span>
+    <span>Connexion &nbsp;|&nbsp; Mon compte &nbsp;|&nbsp; Aide</span>
+  </div>
+  <div class="header">
+    <div class="logo-wrap">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m12-9l2 9m-9-4h4"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">UniShop</div>
+        <div class="logo-sub">Fournitures académiques</div>
+      </div>
+    </div>
+    <div class="search-bar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Rechercher un produit..." />
+    </div>
+    <button class="cart-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m12-9l2 9m-5-4a1 1 0 1 0 2 0 1 1 0 0 0-2 0m-6 0a1 1 0 1 0 2 0 1 1 0 0 0-2 0"/></svg>
+      Panier <div class="cart-badge" id="cart-count">0</div>
+    </button>
+  </div>
+  <div class="nav">
+    <a class="active">Accueil</a>
+    <a>Livres & Manuels</a>
+    <a>Papeterie</a>
+    <a>Téléphonie</a>
+    <a>Électronique</a>
+    <a>Snacks & Boissons</a>
+    <a>Sport & Santé</a>
+    <a>Maison & Bureau</a>
+    <a>Vêtements</a>
+    <a>Promotions</a>
+  </div>
+  <div class="promo-bar">
+    &#128666; Livraison gratuite dès 50€ &nbsp;·&nbsp; <strong>Code ÉTUDIANT15</strong> : -15% sur toute la papeterie jusqu'au 31 mai
+  </div>
+  <div class="main">
+    <div class="task-box" id="task-box">
+      <div class="task-title">Votre tâche</div>
+      <div class="task-desc">Ajoutez les produits suivants à votre panier :</div>
+      <div class="task-items" id="task-items"></div>
+    </div>
+
+    <!-- LIVRES -->
+    <div class="cat-section">
+      <div class="cat-title">📚 Livres & Manuels</div>
+      <div class="products">
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-20%</div><img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Psychologie</div><div class="product-name">Manuel de psychologie cognitive — 4e éd.</div><div class="product-ref">LIV-PSY-004</div><div class="stars">★★★★☆ (42)</div><div class="price-row"><span class="price">34,90 €</span><span class="price-old">43,50 €</span></div><button class="product-btn" onclick="addToCart(this,0)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Droit</div><div class="product-name">Introduction au droit européen — 2e éd.</div><div class="product-ref">LIV-DRO-002</div><div class="stars">★★★★☆ (28)</div><div class="price-row"><span class="price">38,00 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-new">Nouveau</div><img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Neurosciences</div><div class="product-name">Neurosciences comportementales — 3e éd.</div><div class="product-ref">LIV-NEU-003</div><div class="stars">★★★★☆ (31)</div><div class="price-row"><span class="price">41,00 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Méthodologie</div><div class="product-name">Guide de rédaction scientifique APA 7</div><div class="product-ref">LIV-MET-007</div><div class="stars">★★★★★ (112)</div><div class="price-row"><span class="price">19,95 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Économie</div><div class="product-name">Macroéconomie — Principes et applications</div><div class="product-ref">LIV-ECO-011</div><div class="stars">★★★☆☆ (19)</div><div class="price-row"><span class="price">45,00 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Sociologie</div><div class="product-name">Sociologie des organisations — Théories contemporaines</div><div class="product-ref">LIV-SOC-005</div><div class="stars">★★★★☆ (44)</div><div class="price-row"><span class="price">32,00 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-15%</div><img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Statistiques</div><div class="product-name">Statistiques pour les sciences humaines — R & SPSS</div><div class="product-ref">LIV-STA-008</div><div class="stars">★★★★★ (87)</div><div class="price-row"><span class="price">28,50 €</span><span class="price-old">33,50 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1491841651911-c44484e2b32b?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Philosophie</div><div class="product-name">Philosophie de l'esprit — Conscience et cognition</div><div class="product-ref">LIV-PHI-006</div><div class="stars">★★★★☆ (23)</div><div class="price-row"><span class="price">27,00 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+      </div>
+    </div>
+
+    <!-- PAPETERIE -->
+    <div class="cat-section">
+      <div class="cat-title">✏️ Papeterie & Fournitures</div>
+      <div class="products">
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Stylos</div><div class="product-name">Stylos bille noirs Pilot G2 (lot de 10)</div><div class="product-ref">PAP-STY-010</div><div class="stars">★★★★★ (128)</div><div class="price-row"><span class="price">8,50 €</span></div><button class="product-btn" onclick="addToCart(this,1)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-new">Nouveau</div><img src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Cahiers</div><div class="product-name">Cahier A4 quadrillé 5×5 — 200 pages</div><div class="product-ref">PAP-CAH-200</div><div class="stars">★★★★☆ (67)</div><div class="price-row"><span class="price">4,95 €</span></div><button class="product-btn" onclick="addToCart(this,2)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1600431521340-491eca880813?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Marqueurs</div><div class="product-name">Marqueurs permanents Sharpie — set de 8 couleurs</div><div class="product-ref">PAP-MAR-008</div><div class="stars">★★★★★ (94)</div><div class="price-row"><span class="price">9,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Agenda</div><div class="product-name">Agenda universitaire 2026 semainier A5</div><div class="product-ref">PAP-AGE-026</div><div class="stars">★★★★☆ (54)</div><div class="price-row"><span class="price">11,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Surligneurs</div><div class="product-name">Surligneurs pastel Stabilo Boss (set de 6)</div><div class="product-ref">PAP-SUR-006</div><div class="stars">★★★★★ (203)</div><div class="price-row"><span class="price">7,20 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-10%</div><img src="https://images.unsplash.com/photo-1618077360395-f3068be8e001?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Post-it</div><div class="product-name">Post-it 3M multicolores — pack de 12 blocs</div><div class="product-ref">PAP-POS-012</div><div class="stars">★★★★☆ (76)</div><div class="price-row"><span class="price">12,50 €</span><span class="price-old">13,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1553356084-58ef4a67b2a7?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Classeurs</div><div class="product-name">Classeur A4 à levier 8cm — dos rigide noir</div><div class="product-ref">PAP-CLA-080</div><div class="stars">★★★★☆ (41)</div><div class="price-row"><span class="price">5,50 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1589398908673-a69f5ffe46f8?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Crayons</div><div class="product-name">Crayons graphite Faber-Castell — set HB/2B/4B (12 pcs)</div><div class="product-ref">PAP-CRA-012</div><div class="stars">★★★★★ (58)</div><div class="price-row"><span class="price">6,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1580745265762-b11b4c4ba7b9?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Intercalaires</div><div class="product-name">Intercalaires A4 plastifiés — 12 onglets colorés</div><div class="product-ref">PAP-INT-012</div><div class="stars">★★★☆☆ (22)</div><div class="price-row"><span class="price">3,20 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-20%</div><img src="https://images.unsplash.com/photo-1517971053567-8bde93bc6a58?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Calculatrice</div><div class="product-name">Calculatrice scientifique Casio FX-991EX</div><div class="product-ref">PAP-CAL-991</div><div class="stars">★★★★★ (312)</div><div class="price-row"><span class="price">18,90 €</span><span class="price-old">23,50 €</span></div><button class="product-btn" onclick="addToCart(this,3)">Ajouter</button></div></div>
+      </div>
+    </div>
+
+    <!-- TÉLÉPHONIE -->
+    <div class="cat-section">
+      <div class="cat-title">📱 Téléphonie & Accessoires</div>
+      <div class="products">
+        <div class="product"><div class="product-img"><div class="badge badge-new">Nouveau</div><img src="https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Chargeurs</div><div class="product-name">Chargeur USB-C 65W charge rapide Anker</div><div class="product-ref">TEL-CHA-065</div><div class="stars">★★★★★ (341)</div><div class="price-row"><span class="price">22,99 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Coques</div><div class="product-name">Coque silicone transparente — iPhone 15 / S24</div><div class="product-ref">TEL-COQ-015</div><div class="stars">★★★★☆ (89)</div><div class="price-row"><span class="price">9,99 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-25%</div><img src="https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Écouteurs</div><div class="product-name">Écouteurs Bluetooth 5.3 — autonomie 30h</div><div class="product-ref">TEL-ECO-530</div><div class="stars">★★★★☆ (176)</div><div class="price-row"><span class="price">29,90 €</span><span class="price-old">39,90 €</span></div><button class="product-btn" onclick="addToCart(this,4)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Batteries</div><div class="product-name">Batterie externe 20000mAh USB-C Baseus</div><div class="product-ref">TEL-BAT-200</div><div class="stars">★★★★★ (428)</div><div class="price-row"><span class="price">34,99 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Protection</div><div class="product-name">Verre trempé protection écran universel 6.1"</div><div class="product-ref">TEL-VIT-061</div><div class="stars">★★★★☆ (64)</div><div class="price-row"><span class="price">7,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-new">Nouveau</div><img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Support</div><div class="product-name">Support téléphone bureau réglable — aluminium</div><div class="product-ref">TEL-SUP-ALU</div><div class="stars">★★★★★ (99)</div><div class="price-row"><span class="price">14,99 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1556656793-08538906a9f8?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Câbles</div><div class="product-name">Câble USB-C vers USB-C 2m tressé nylon noir</div><div class="product-ref">TEL-CAB-200</div><div class="stars">★★★★☆ (187)</div><div class="price-row"><span class="price">11,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-30%</div><img src="https://images.unsplash.com/photo-1512054502232-10a0a035d672?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Chargeur sans fil</div><div class="product-name">Chargeur sans fil Qi 15W — compatible MagSafe</div><div class="product-ref">TEL-QI-015</div><div class="stars">★★★★☆ (143)</div><div class="price-row"><span class="price">17,50 €</span><span class="price-old">24,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+      </div>
+    </div>
+
+    <!-- ÉLECTRONIQUE -->
+    <div class="cat-section">
+      <div class="cat-title">💻 Électronique & Informatique</div>
+      <div class="products">
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1618410320928-25228d811631?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Stockage</div><div class="product-name">Clé USB SanDisk Ultra 32 Go — USB 3.0</div><div class="product-ref">ELC-USB-032</div><div class="stars">★★★★★ (203)</div><div class="price-row"><span class="price">12,99 €</span></div><button class="product-btn" onclick="addToCart(this,5)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-10%</div><img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Audio</div><div class="product-name">Casque Sony WH-CH520 sans fil — 50h autonomie</div><div class="product-ref">ELC-CAS-520</div><div class="stars">★★★★☆ (89)</div><div class="price-row"><span class="price">44,90 €</span><span class="price-old">49,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Périphériques</div><div class="product-name">Souris sans fil Logitech M185 — ergonomique</div><div class="product-ref">ELC-SOU-185</div><div class="stars">★★★★★ (312)</div><div class="price-row"><span class="price">19,99 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-new">Nouveau</div><img src="https://images.unsplash.com/photo-1593640408182-31c228b00f89?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Connectique</div><div class="product-name">Hub USB-C 7-en-1 HDMI + USB 3.0 + SD Card</div><div class="product-ref">ELC-HUB-007</div><div class="stars">★★★★☆ (144)</div><div class="price-row"><span class="price">27,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1547082299-de196ea013d6?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Webcam</div><div class="product-name">Webcam HD 1080p Logitech C505 — micro intégré</div><div class="product-ref">ELC-WEB-505</div><div class="stars">★★★★☆ (211)</div><div class="price-row"><span class="price">49,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-20%</div><img src="https://images.unsplash.com/photo-1601944179066-29786cb9d32a?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Clavier</div><div class="product-name">Clavier sans fil compact AZERTY — rétroéclairé</div><div class="product-ref">ELC-CLA-AZE</div><div class="stars">★★★★☆ (88)</div><div class="price-row"><span class="price">35,90 €</span><span class="price-old">44,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1614624532983-4ce03382d63d?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Lampe</div><div class="product-name">Lampe de bureau LED tactile — 3 niveaux luminosité</div><div class="product-ref">ELC-LAM-LED</div><div class="stars">★★★★★ (156)</div><div class="price-row"><span class="price">24,99 €</span></div><button class="product-btn" onclick="addToCart(this,6)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Disque dur</div><div class="product-name">Disque dur externe WD 1To USB 3.0 — portable</div><div class="product-ref">ELC-HDD-1TO</div><div class="stars">★★★★★ (389)</div><div class="price-row"><span class="price">54,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+      </div>
+    </div>
+
+    <!-- SNACKS -->
+    <div class="cat-section">
+      <div class="cat-title">🍫 Snacks & Boissons</div>
+      <div class="products">
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Chocolat</div><div class="product-name">Tablette chocolat noir 70% Côte d'Or (lot de 3)</div><div class="product-ref">SNK-CHO-003</div><div class="stars">★★★★★ (89)</div><div class="price-row"><span class="price">5,49 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-20%</div><img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Boissons</div><div class="product-name">Café moulu arabica 100% — paquet 250g</div><div class="product-ref">SNK-CAF-250</div><div class="stars">★★★★★ (203)</div><div class="price-row"><span class="price">6,39 €</span><span class="price-old">7,99 €</span></div><button class="product-btn" onclick="addToCart(this,7)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Barres</div><div class="product-name">Barres protéinées céréales & miel (boîte 12)</div><div class="product-ref">SNK-BAR-012</div><div class="stars">★★★★☆ (77)</div><div class="price-row"><span class="price">13,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1559181567-c3190ca9be46?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Thé</div><div class="product-name">Thé vert Sencha bio — boîte 40 sachets</div><div class="product-ref">SNK-THE-040</div><div class="stars">★★★★☆ (55)</div><div class="price-row"><span class="price">7,50 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1528825871115-3581a5387919?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Chips</div><div class="product-name">Chips de légumes bio — sachet 150g sans additifs</div><div class="product-ref">SNK-CHI-150</div><div class="stars">★★★★☆ (43)</div><div class="price-row"><span class="price">3,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-new">Nouveau</div><img src="https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Fruits secs</div><div class="product-name">Mix noix & amandes énergie — sachet 500g</div><div class="product-ref">SNK-NOI-500</div><div class="stars">★★★★☆ (56)</div><div class="price-row"><span class="price">7,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1622543925917-763c34d1a86e?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Boisson</div><div class="product-name">Boisson énergisante naturelle guarana — pack 6x250ml</div><div class="product-ref">SNK-ENE-006</div><div class="stars">★★★☆☆ (31)</div><div class="price-row"><span class="price">8,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-15%</div><img src="https://images.unsplash.com/photo-1589888172060-cc6de83a5d46?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Céréales</div><div class="product-name">Granola artisanal miel & noix — sachet 400g</div><div class="product-ref">SNK-GRA-400</div><div class="stars">★★★★★ (112)</div><div class="price-row"><span class="price">5,90 €</span><span class="price-old">6,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+      </div>
+    </div>
+
+    <!-- SPORT -->
+    <div class="cat-section">
+      <div class="cat-title">🏃 Sport & Santé</div>
+      <div class="products">
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Fitness</div><div class="product-name">Tapis de yoga antidérapant 6mm — sangle incluse</div><div class="product-ref">SPO-TAP-006</div><div class="stars">★★★★☆ (88)</div><div class="price-row"><span class="price">29,90 €</span></div><button class="product-btn" onclick="addToCart(this,8)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-25%</div><img src="https://images.unsplash.com/photo-1576678927484-cc907957088c?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Musculation</div><div class="product-name">Bandes élastiques résistance — set de 5 niveaux</div><div class="product-ref">SPO-BAN-005</div><div class="stars">★★★★★ (234)</div><div class="price-row"><span class="price">14,90 €</span><span class="price-old">19,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Santé</div><div class="product-name">Vitamines D3 + K2 — 90 comprimés véganes</div><div class="product-ref">SPO-VIT-090</div><div class="stars">★★★★☆ (67)</div><div class="price-row"><span class="price">18,50 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1609899464726-209a5aef8f3e?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Running</div><div class="product-name">Chaussettes de sport haute performance — lot de 5</div><div class="product-ref">SPO-CHA-005</div><div class="stars">★★★★☆ (45)</div><div class="price-row"><span class="price">12,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-new">Nouveau</div><img src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Récupération</div><div class="product-name">Rouleau massage myofascial foam roller — 33cm</div><div class="product-ref">SPO-ROL-033</div><div class="stars">★★★★★ (178)</div><div class="price-row"><span class="price">22,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+      </div>
+    </div>
+
+    <!-- MAISON -->
+    <div class="cat-section">
+      <div class="cat-title">🏠 Maison & Bureau</div>
+      <div class="products">
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1596902852634-37a2f6b2faee?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Cuisine</div><div class="product-name">Gourde inox isotherme 500ml — anti-fuite</div><div class="product-ref">MAI-GOU-500</div><div class="stars">★★★★★ (192)</div><div class="price-row"><span class="price">18,90 €</span></div><button class="product-btn" onclick="addToCart(this,9)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-15%</div><img src="https://images.unsplash.com/photo-1558618047-f4e60cad3d6d?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Bureau</div><div class="product-name">Organisateur de bureau bambou — 5 compartiments</div><div class="product-ref">MAI-ORG-005</div><div class="stars">★★★★☆ (73)</div><div class="price-row"><span class="price">19,90 €</span><span class="price-old">23,50 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Décoration</div><div class="product-name">Plante succulente en pot céramique — facile d'entretien</div><div class="product-ref">MAI-PLA-SUC</div><div class="stars">★★★★★ (88)</div><div class="price-row"><span class="price">12,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1589820296156-2454bb8a6ad1?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Éclairage</div><div class="product-name">Guirlande LED USB 3m — lumière chaude déco chambre</div><div class="product-ref">MAI-GUI-003</div><div class="stars">★★★★☆ (121)</div><div class="price-row"><span class="price">9,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-new">Nouveau</div><img src="https://images.unsplash.com/photo-1592078615290-033ee584e267?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Sommeil</div><div class="product-name">Masque de nuit en soie naturelle — anti-lumière</div><div class="product-ref">MAI-MAS-SOI</div><div class="stars">★★★★☆ (56)</div><div class="price-row"><span class="price">14,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+      </div>
+    </div>
+
+    <!-- VÊTEMENTS -->
+    <div class="cat-section">
+      <div class="cat-title">👕 Vêtements & Accessoires</div>
+      <div class="products">
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Sacs</div><div class="product-name">Sac à dos universitaire imperméable 30L</div><div class="product-ref">VET-SAC-030</div><div class="stars">★★★★☆ (55)</div><div class="price-row"><span class="price">45,00 €</span></div><button class="product-btn" onclick="addToCart(this,10)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-new">Nouveau</div><img src="https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">T-shirts</div><div class="product-name">T-shirt UCLouvain coton bio — unisexe S/M/L/XL</div><div class="product-ref">VET-TSH-UCL</div><div class="stars">★★★★☆ (38)</div><div class="price-row"><span class="price">22,00 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-30%</div><img src="https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Accessoires</div><div class="product-name">Lunettes anti-lumière bleue — monture légère titane</div><div class="product-ref">VET-LUN-BLU</div><div class="stars">★★★★☆ (64)</div><div class="price-row"><span class="price">15,90 €</span><span class="price-old">22,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Sweats</div><div class="product-name">Sweat-shirt à capuche UCLouvain — molleton doux</div><div class="product-ref">VET-SWE-UCL</div><div class="stars">★★★★★ (92)</div><div class="price-row"><span class="price">38,00 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><img src="https://images.unsplash.com/photo-1565084888279-aca607ecce0c?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Écharpes</div><div class="product-name">Écharpe laine mérinos — coloris naturels</div><div class="product-ref">VET-ECA-MER</div><div class="stars">★★★★☆ (29)</div><div class="price-row"><span class="price">24,90 €</span></div><button class="product-btn" onclick="addToCart(this,null)">Ajouter</button></div></div>
+        <div class="product"><div class="product-img"><div class="badge badge-promo">-20%</div><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200&h=180&fit=crop" alt=""/></div><div class="product-body"><div class="product-cat">Montres</div><div class="product-name">Montre connectée sport — suivi sommeil & activité</div><div class="product-ref">VET-MON-SPO</div><div class="stars">★★★★☆ (145)</div><div class="price-row"><span class="price">59,90 €</span><span class="price-old">74,90 €</span></div><button class="product-btn" onclick="addToCart(this,11)">Ajouter</button></div></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="footer-bar">
+    <span>© 2026 UniShop SPRL — TVA BE 0123.456.789</span>
+    <span>CGV &nbsp;|&nbsp; Confidentialité &nbsp;|&nbsp; Cookies</span>
+  </div>
+</div>
+
+<div id="error-overlay">
+  <div class="w11">
+    <div class="w11-titlebar">
+      <div class="w11-appname">
+        <svg width="14" height="14" viewBox="0 0 88 88"><rect width="40" height="40" fill="#f25022"/><rect x="48" width="40" height="40" fill="#7fba00"/><rect y="48" width="40" height="40" fill="#00a4ef"/><rect x="48" y="48" width="40" height="40" fill="#ffb900"/></svg>
+        UniShop
+      </div>
+      <button class="w11-close" onclick="tryClose()">✕</button>
+    </div>
+    <div class="w11-body">
+      <div class="w11-icon-row">
+        <div class="w11-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </div>
+        <div>
+          <div class="w11-title">UniShop a rencontré un problème</div>
+          <div class="w11-msg">Le serveur de la boutique ne répond plus. Une erreur critique s'est produite lors du traitement de votre commande et la session a été interrompue.<br><br>Veuillez contacter l'administrateur système ou réessayer ultérieurement.</div>
+          <div class="w11-code">0x80004005 · ERR_CONNECTION_RESET · Apache/2.4.51 timeout (11404)</div>
+        </div>
+      </div>
+      <div class="w11-btns">
+        <button class="w11-btn" onclick="tryClose()">Réessayer</button>
+        <button class="w11-btn" onclick="tryClose()">Ignorer</button>
+        <button class="w11-btn primary" onclick="tryClose()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var params = {};
+try { var raw = new URLSearchParams(window.location.search).get('params'); if (raw) params = JSON.parse(decodeURIComponent(raw)); } catch(e) {}
+var crashMs = params.crashMs || 150000;
+var showTaskbox = params.showTaskbox !== false;
+var products = params.products || ['Manuel de psychologie cognitive','Stylos bille noirs Pilot G2 (lot de 10)','Cahier A4 quadrillé 5×5','Calculatrice Casio FX-991EX','Écouteurs Bluetooth 5.3','Clé USB SanDisk Ultra 32 Go','Lampe de bureau LED tactile','Café moulu arabica 100%','Tapis de yoga antidérapant','Gourde inox isotherme 500ml','Sac à dos universitaire 30L','Montre connectée sport'];
+if (!showTaskbox) { document.getElementById('task-box').style.display = 'none'; }
+else {
+  var el = document.getElementById('task-items');
+  products.forEach(function(p,i){ var d=document.createElement('div'); d.className='task-item'; d.id='task-item-'+i; d.textContent=p; el.appendChild(d); });
+}
+var cartCount=0, addedItems={}, errorShown=false;
+function addToCart(btn,idx) {
+  if(errorShown) return;
+  var key = idx!==null ? idx : 'x'+Math.random();
+  if(idx===null||!addedItems[key]){
+    if(idx!==null) addedItems[key]=true;
+    cartCount++; document.getElementById('cart-count').textContent=cartCount;
+    if(idx!==null&&showTaskbox){var e=document.getElementById('task-item-'+idx);if(e)e.classList.add('done');}
+    btn.textContent='✓ Ajouté'; btn.classList.add('added'); btn.disabled=true;
+  }
+}
+function tryClose(){}
+function showError(){errorShown=true;document.getElementById('error-overlay').classList.add('show');}
+setTimeout(showError,crashMs);
+</script>
+</body>
+</html>

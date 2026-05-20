@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>UniShop — Panneau de contrôle</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.panel { background: white; border-radius: 12px; box-shadow: 0 2px 16px rgba(0,0,0,0.1); width: 520px; overflow: hidden; }
+.panel-header { background: #1a1a2e; color: white; padding: 20px 24px; }
+.panel-header h1 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.panel-header p { font-size: 12px; opacity: 0.7; }
+.panel-body { padding: 24px; }
+.section { margin-bottom: 20px; }
+.section label { display: block; font-size: 12px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.row { display: flex; gap: 12px; }
+.field { flex: 1; }
+.field input[type="number"], .field input[type="text"] { width: 100%; padding: 9px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; transition: border 0.15s; }
+.field input:focus { border-color: #c8102e; }
+.field span { display: block; font-size: 11px; color: #999; margin-top: 4px; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; background: #f8f8f8; border: 1px solid #eee; border-radius: 6px; padding: 10px 14px; }
+.toggle-row span { font-size: 13px; color: #333; }
+.toggle { position: relative; width: 40px; height: 22px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #ccc; border-radius: 22px; cursor: pointer; transition: 0.2s; }
+.slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.2s; }
+input:checked + .slider { background: #c8102e; }
+input:checked + .slider:before { transform: translateX(18px); }
+.products-list { border: 1px solid #ddd; border-radius: 6px; overflow: hidden; }
+.product-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #f0f0f0; }
+.product-item:last-child { border-bottom: none; }
+.product-item input[type="text"] { flex: 1; border: none; font-size: 13px; outline: none; background: transparent; }
+.product-item .remove-btn { background: none; border: none; color: #ccc; cursor: pointer; font-size: 16px; padding: 0 4px; }
+.product-item .remove-btn:hover { color: #c8102e; }
+.add-product { width: 100%; padding: 8px; background: #f8f8f8; border: none; border-top: 1px solid #eee; font-size: 12px; color: #888; cursor: pointer; }
+.add-product:hover { background: #f0f0f0; color: #333; }
+.divider { border: none; border-top: 1px solid #eee; margin: 20px 0; }
+.launch-btn { width: 100%; padding: 14px; background: #c8102e; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; letter-spacing: 0.3px; transition: background 0.15s; }
+.launch-btn:hover { background: #a50d25; }
+.status { text-align: center; font-size: 12px; color: #999; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="panel-header">
+    <h1>UniShop — Panneau de contrôle</h1>
+    <p>Configurez les paramètres du task avant de lancer la session</p>
+  </div>
+  <div class="panel-body">
+
+    <div class="section">
+      <label>Délai avant le crash système</label>
+      <div class="row">
+        <div class="field">
+          <input type="number" id="crash-min" value="2" min="0" max="60" />
+          <span>Minutes</span>
+        </div>
+        <div class="field">
+          <input type="number" id="crash-sec" value="30" min="0" max="59" />
+          <span>Secondes</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <label>Affichage de la liste des produits</label>
+      <div class="toggle-row">
+        <span>Afficher la liste sur l'écran (task-box)</span>
+        <label class="toggle">
+          <input type="checkbox" id="show-taskbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div style="font-size:11px;color:#999;margin-top:6px;">Si désactivé, la liste sera fournie sur papier au participant.</div>
+    </div>
+
+    <div class="section">
+      <label>Produits à trouver</label>
+      <div class="products-list" id="products-list">
+        <div class="product-item"><input type="text" value="Manuel de psychologie" /><button class="remove-btn" onclick="removeProduct(this)">×</button></div>
+        <div class="product-item"><input type="text" value="Stylos noirs (lot de 10)" /><button class="remove-btn" onclick="removeProduct(this)">×</button></div>
+        <div class="product-item"><input type="text" value="Cahier A4 quadrillé" /><button class="remove-btn" onclick="removeProduct(this)">×</button></div>
+        <div class="product-item"><input type="text" value="Clé USB 32 Go" /><button class="remove-btn" onclick="removeProduct(this)">×</button></div>
+      </div>
+      <button class="add-product" onclick="addProduct()">+ Ajouter un produit</button>
+    </div>
+
+    <hr class="divider">
+    <button class="launch-btn" onclick="launchTask()">▶ Lancer le task</button>
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<script>
+function removeProduct(btn) {
+  var item = btn.parentElement;
+  if (document.querySelectorAll('.product-item').length > 1) {
+    item.remove();
+  }
+}
+
+function addProduct() {
+  var list = document.getElementById('products-list');
+  var div = document.createElement('div');
+  div.className = 'product-item';
+  div.innerHTML = '<input type="text" placeholder="Nom du produit..." /><button class="remove-btn" onclick="removeProduct(this)">×</button>';
+  list.appendChild(div);
+  div.querySelector('input').focus();
+}
+
+function launchTask() {
+  var mins = parseInt(document.getElementById('crash-min').value) || 0;
+  var secs = parseInt(document.getElementById('crash-sec').value) || 0;
+  var crashMs = (mins * 60 + secs) * 1000;
+  if (crashMs < 5000) {
+    document.getElementById('status').textContent = '⚠ Délai minimum : 5 secondes.';
+    return;
+  }
+  var showTaskbox = document.getElementById('show-taskbox').checked;
+  var products = [];
+  document.querySelectorAll('.product-item input[type="text"]').forEach(function(inp) {
+    if (inp.value.trim()) products.push(inp.value.trim());
+  });
+  var params = encodeURIComponent(JSON.stringify({ crashMs: crashMs, showTaskbox: showTaskbox, products: products }));
+  var url = 'task.html?params=' + params;
+  var win = window.open(url, '_blank');
+  if (!win) {
+    document.getElementById('status').textContent = '⚠ Autorisez les popups pour ce fichier.';
+  } else {
+    document.getElementById('status').textContent = '✓ Session lancée.';
+  }
+}
+</script>
+</body>
+</html>
